@@ -550,6 +550,13 @@ EOF
 setup_konsole() {
   local dir="$HOME/.local/share/konsole" rc="$HOME/.config/konsolerc" kw
   mkdir -p "$dir" "$HOME/.config"
+  # Esquema transparente, basado en el de Kali (o Breeze si no existe)
+  local schemes="${KONSOLE_SCHEMES:-/usr/share/konsole}" src
+  for src in "$schemes/Kali-Dark.colorscheme" "$schemes/Breeze.colorscheme"; do
+    [[ -f "$src" ]] || continue
+    sed -e '/^Opacity=/d' -e '/^\[General\]/a Opacity=0.9' "$src" > "$dir/Pentest.colorscheme"
+    break
+  done
   cat > "$dir/Pentest.profile" <<'EOF'
 [General]
 Name=Pentest
@@ -557,6 +564,7 @@ Parent=FALLBACK/
 Command=/usr/bin/zsh
 
 [Appearance]
+ColorScheme=Pentest
 Font=MesloLGS NF,11,-1,5,50,0,0,0,0,0
 
 [Scrolling]
@@ -574,7 +582,7 @@ EOF
 }
 
 mod_shell() {
-  apt_install zsh git curl fontconfig tmux konsole
+  apt_install libc6 zsh git curl fontconfig tmux konsole
   setup_omz
   if (( DRY )); then echo "  [dry-run] configurar zsh, p10k y tmux"; return; fi
   mkdir -p "$HOME/.config/pentest"
