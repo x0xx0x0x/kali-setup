@@ -168,13 +168,12 @@ setup_identity() {
   fi
 
   if [[ "$(hostname)" != "$NEW_HOST" ]]; then
-    # /etc/hosts primero, para que sudo siga resolviendo el nombre
-    if grep -q '^127\.0\.1\.1' /etc/hosts; then
-      sudo sed -i "s/^127\.0\.1\.1.*/127.0.1.1\t$NEW_HOST/" /etc/hosts
-    else
-      printf '127.0.1.1\t%s\n' "$NEW_HOST" | sudo tee -a /etc/hosts >/dev/null
-    fi
+    # Primero con ambos nombres, para que sudo resuelva durante el cambio
+    local old; old=$(hostname)
+    sudo sed -i '/^127\.0\.1\.1/d' /etc/hosts
+    printf '127.0.1.1\t%s %s\n' "$NEW_HOST" "$old" | sudo tee -a /etc/hosts >/dev/null
     sudo hostnamectl set-hostname "$NEW_HOST" || fail "hostname"
+    sudo sed -i "s/^127\.0\.1\.1.*/127.0.1.1\t$NEW_HOST/" /etc/hosts
   fi
 
   if ! id "$NEW_USER" >/dev/null 2>&1; then
@@ -197,7 +196,7 @@ setup_identity() {
   if [[ "$(id -un)" != "$NEW_USER" ]]; then
     copy_repo_to "/home/$NEW_USER/kali-setup"
     echo "Continuando como $NEW_USER: cuando sudo lo pida, escribe su clave."
-    cd "/home/$NEW_USER" || exit 1
+    cd / || exit 1   # kali no puede entrar en /home/$NEW_USER
     exec sudo -u "$NEW_USER" -H NEW_USER="$NEW_USER" NEW_HOST="$NEW_HOST" \
       TIMEZONE="$TIMEZONE" KEYMAP="$KEYMAP" WALLPAPER="$COPIED_WALLPAPER" \
       bash "/home/$NEW_USER/kali-setup/kali-setup.sh" "${ARGS[@]}"
