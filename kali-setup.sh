@@ -565,10 +565,10 @@ Color=11,14,20
 Color=11,14,20
 
 [Foreground]
-Color=214,220,230
+Color=125,215,255
 
 [ForegroundIntense]
-Color=255,255,255
+Color=185,240,255
 
 [Color0]
 Color=40,44,52
