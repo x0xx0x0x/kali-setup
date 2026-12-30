@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kali-setup.sh - Prepara una VM Kali x86_64 (KDE Plasma) limpia para pentesting
-# Modulos: user, system, kde, base, web, ad, cloud, mobile, exploit, maldoc, intel, docker, apps, ai, tools, shell, workspace, versions
+# Modulos: user, system, kde, base, web, ad, cloud, mobile, exploit, maldoc, intel, docker, apps, ai, tools, shell, wallpaper, workspace, versions
 #
 # Uso (como usuario normal con sudo, NO con "sudo ./kali-setup.sh"):
 #   ./kali-setup.sh                     # todo
@@ -12,7 +12,7 @@
 
 set -uo pipefail
 
-ALL_MODULES=(user system kde base web ad cloud mobile exploit maldoc intel docker apps ai tools shell workspace versions)
+ALL_MODULES=(user system kde base web ad cloud mobile exploit maldoc intel docker apps ai tools shell wallpaper workspace versions)
 ONLY=""
 SKIP=""
 UPGRADE=1
@@ -22,6 +22,12 @@ NEW_USER="${NEW_USER:-jvr}"
 NEW_PASS="${NEW_PASS:-}"   # sin valor por defecto: se pide al ejecutar
 NEW_HOST="${NEW_HOST:-unanswered}"
 ARGS=("$@")
+# Fondo de pantalla: WALLPAPER=/ruta o un wallpaper.png/.jpg junto al script
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+WALLPAPER="${WALLPAPER:-}"
+for f in "$SCRIPT_DIR/wallpaper.png" "$SCRIPT_DIR/wallpaper.jpg"; do
+  [[ -z "$WALLPAPER" && -f "$f" ]] && WALLPAPER="$f"
+done
 TOOLS="$HOME/tools"
 TIMEZONE="${TIMEZONE:-America/Santiago}"
 KEYMAP="${KEYMAP:-latam}"
@@ -175,6 +181,10 @@ setup_identity() {
   if [[ "$(id -un)" != "$NEW_USER" ]]; then
     script="/home/$NEW_USER/kali-setup.sh"
     sudo install -o "$NEW_USER" -g "$NEW_USER" -m 700 "$0" "$script" || exit 1
+    if [[ -f "$WALLPAPER" ]]; then
+      sudo install -o "$NEW_USER" -g "$NEW_USER" -m 644 "$WALLPAPER" "/home/$NEW_USER/wallpaper.${WALLPAPER##*.}" ||
+        fail "copiar wallpaper"
+    fi
     echo "Continuando como $NEW_USER: cuando sudo lo pida, escribe su clave."
     cd "/home/$NEW_USER" || exit 1
     exec sudo -u "$NEW_USER" -H NEW_USER="$NEW_USER" NEW_HOST="$NEW_HOST" \
@@ -608,6 +618,29 @@ set -g status-right '%F %H:%M %Z'
 bind P pipe-pane -o 'cat >> $HOME/tmux-#S-#I-#P.log' \; display 'log on/off'
 EOF
   fi
+}
+
+# Plasma aun no esta corriendo: se aplica en el primer inicio de sesion
+mod_wallpaper() {
+  if [[ ! -f "$WALLPAPER" ]]; then warn "Sin wallpaper.png/.jpg junto al script; se omite"; return; fi
+  if (( DRY )); then echo "  [dry-run] fondo de pantalla: $WALLPAPER"; return; fi
+  local dir="$HOME/.local/share/wallpapers" img
+  img="$dir/kali-setup.${WALLPAPER##*.}"
+  mkdir -p "$dir" "$HOME/.local/bin" "$HOME/.config/autostart"
+  cp "$WALLPAPER" "$img" || { fail "wallpaper"; return; }
+  cat > "$HOME/.local/bin/apply-wallpaper" <<EOF
+#!/bin/sh
+sleep 5
+plasma-apply-wallpaperimage "$img" && rm -f "$HOME/.config/autostart/apply-wallpaper.desktop"
+EOF
+  chmod +x "$HOME/.local/bin/apply-wallpaper"
+  cat > "$HOME/.config/autostart/apply-wallpaper.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Aplicar wallpaper
+Exec=$HOME/.local/bin/apply-wallpaper
+OnlyShowIn=KDE;
+EOF
 }
 
 mod_workspace() {

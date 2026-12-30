@@ -17,12 +17,17 @@ Ejecutar como usuario normal con sudo (no con `sudo ./kali-setup.sh`):
 ```
 
 Modulos: user, system, kde, base, web, ad, cloud, mobile, exploit, maldoc, intel,
-docker, apps, ai, tools, shell, workspace, versions.
+docker, apps, ai, tools, shell, wallpaper, workspace, versions.
 
 **Atencion:** el modulo `user` crea un usuario nuevo (pide la clave), cambia el
 hostname y programa la eliminacion del usuario `kali` y de `/home/kali` en el
 siguiente arranque. Usa `--keep-kali` para solo bloquearlo, o `--skip user` para
 no tocar usuarios. Se configura con `NEW_USER`, `NEW_HOST`, `TIMEZONE` y `KEYMAP`.
+
+### Fondo de pantalla
+
+Copia tu imagen como `wallpaper.png` (o `.jpg`) junto al script, o usa `WALLPAPER=/ruta`.
+Se aplica en el primer inicio de sesion en Plasma.
 
 ## tor-rotate.py
 
