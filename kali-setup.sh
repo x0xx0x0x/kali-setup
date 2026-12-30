@@ -595,10 +595,10 @@ Color=240,190,90
 Color=255,210,120
 
 [Color4]
-Color=80,160,250
+Color=90,200,255
 
 [Color4Intense]
-Color=125,190,255
+Color=125,220,255
 
 [Color5]
 Color=190,130,240
@@ -663,6 +663,12 @@ mod_shell() {
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 export ENGAGEMENTS="$HOME/engagements"
 PROMPT_EOL_MARK=''
+
+# Colores mas vivos para la ruta y la hora del prompt
+typeset -g POWERLEVEL9K_DIR_FOREGROUND=81
+typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND=117
+typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND=123
+typeset -g POWERLEVEL9K_TIME_FOREGROUND=110
 
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=100000
