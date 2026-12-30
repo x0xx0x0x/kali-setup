@@ -653,6 +653,19 @@ EOF
   fi
 }
 
+# Kali puede publicar un zsh compilado contra una glibc mas nueva que la instalada: zsh/mathfunc
+# no carga y cada pestana muestra "GLIBC_x.y not found". Se silencia solo mientras ocurra.
+fix_mathfunc() {
+  local rc="$HOME/.zshrc" line content
+  [[ -f "$rc" ]] && command -v zsh >/dev/null || return 0
+  sed -i '/# fix-mathfunc$/d' "$rc"
+  zsh -fc 'zmodload zsh/mathfunc' >/dev/null 2>&1 && return 0
+  line='zmodload() { if [[ "$*" == *zsh/mathfunc* ]]; then builtin zmodload "$@" 2>/dev/null; else builtin zmodload "$@"; fi } # fix-mathfunc'
+  content=$(<"$rc")
+  printf '%s\n%s\n' "$line" "$content" > "$rc"
+  warn "zsh/mathfunc no carga (desfase de paquetes de Kali): error silenciado en ~/.zshrc"
+}
+
 mod_shell() {
   apt_install libc6 zsh git curl fontconfig tmux konsole
   setup_omz
@@ -708,6 +721,7 @@ rec() {
 EOF
   write_zsh_config &&
     { sudo chsh -s "$(command -v zsh)" "$(id -un)" || fail "chsh"; }
+  fix_mathfunc
 
   if [[ ! -f "$HOME/.tmux.conf" ]]; then
     cat > "$HOME/.tmux.conf" <<'EOF'
