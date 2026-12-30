@@ -22,10 +22,10 @@ NEW_USER="${NEW_USER:-jvr}"
 NEW_PASS="${NEW_PASS:-}"   # sin valor por defecto: se pide al ejecutar
 NEW_HOST="${NEW_HOST:-unanswered}"
 ARGS=("$@")
-# Fondo de pantalla: WALLPAPER=/ruta o un wallpaper.png/.jpg junto al script
+# Fondo: WALLPAPER=/ruta, wallpaper.png/.jpg junto al script, o wallpapers/A-terminal.png
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 WALLPAPER="${WALLPAPER:-}"
-for f in "$SCRIPT_DIR/wallpaper.png" "$SCRIPT_DIR/wallpaper.jpg"; do
+for f in "$SCRIPT_DIR/wallpaper.png" "$SCRIPT_DIR/wallpaper.jpg" "$SCRIPT_DIR/wallpapers/A-terminal.png"; do
   [[ -z "$WALLPAPER" && -f "$f" ]] && WALLPAPER="$f"
 done
 TOOLS="$HOME/tools"
@@ -622,16 +622,19 @@ EOF
 
 # Plasma aun no esta corriendo: se aplica en el primer inicio de sesion
 mod_wallpaper() {
-  if [[ ! -f "$WALLPAPER" ]]; then warn "Sin wallpaper.png/.jpg junto al script; se omite"; return; fi
+  if [[ ! -f "$WALLPAPER" ]]; then warn "No se encontro ningun wallpaper; se omite"; return; fi
   if (( DRY )); then echo "  [dry-run] fondo de pantalla: $WALLPAPER"; return; fi
   local dir="$HOME/.local/share/wallpapers" img
+  # Se aplica una sola vez: un cambio manual posterior se respeta
+  if [[ -f "$dir/.kali-setup-applied" ]]; then return; fi
   img="$dir/kali-setup.${WALLPAPER##*.}"
   mkdir -p "$dir" "$HOME/.local/bin" "$HOME/.config/autostart"
   cp "$WALLPAPER" "$img" || { fail "wallpaper"; return; }
   cat > "$HOME/.local/bin/apply-wallpaper" <<EOF
 #!/bin/sh
 sleep 5
-plasma-apply-wallpaperimage "$img" && rm -f "$HOME/.config/autostart/apply-wallpaper.desktop"
+plasma-apply-wallpaperimage "$img" && touch "$dir/.kali-setup-applied" &&
+  rm -f "$HOME/.config/autostart/apply-wallpaper.desktop"
 EOF
   chmod +x "$HOME/.local/bin/apply-wallpaper"
   cat > "$HOME/.config/autostart/apply-wallpaper.desktop" <<EOF

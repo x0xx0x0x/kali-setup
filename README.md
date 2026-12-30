@@ -26,8 +26,9 @@ no tocar usuarios. Se configura con `NEW_USER`, `NEW_HOST`, `TIMEZONE` y `KEYMAP
 
 ### Fondo de pantalla
 
-Copia tu imagen como `wallpaper.png` (o `.jpg`) junto al script, o usa `WALLPAPER=/ruta`.
-Se aplica en el primer inicio de sesion en Plasma.
+Por defecto se usa `wallpapers/A-terminal.png`; hay mas opciones en `wallpapers/`.
+Para otra imagen, copiala como `wallpaper.png` (o `.jpg`) junto al script o usa `WALLPAPER=/ruta`.
+Se aplica una sola vez, en el primer inicio de sesion en Plasma: los cambios manuales se conservan.
 
 ## tor-rotate.py
 
