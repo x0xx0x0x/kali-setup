@@ -125,6 +125,22 @@ clone_or_pull() {  # clone_or_pull <url> <destino>
 }
 
 # ---------- Usuario y hostname ----------
+# /home/kali se borra al reiniciar: el repositorio completo pasa al usuario nuevo
+copy_repo_to() {
+  local dest=$1 item
+  sudo install -d -o "$NEW_USER" -g "$NEW_USER" -m 750 "$dest" || exit 1
+  sudo cp "$0" "$dest/kali-setup.sh" || exit 1
+  for item in .git .gitignore README.md tor-rotate.py wallpapers wallpaper.png wallpaper.jpg; do
+    if [[ -e "$SCRIPT_DIR/$item" ]]; then sudo cp -r "$SCRIPT_DIR/$item" "$dest/" || fail "copiar $item"; fi
+  done
+  COPIED_WALLPAPER=""
+  if [[ -f "$WALLPAPER" ]]; then
+    COPIED_WALLPAPER="$dest/wallpaper-elegido.${WALLPAPER##*.}"
+    sudo cp "$WALLPAPER" "$COPIED_WALLPAPER" || fail "copiar wallpaper"
+  fi
+  sudo chown -R "$NEW_USER:$NEW_USER" "$dest"
+}
+
 # kali tiene la sesion abierta: se elimina (con /home/kali) en el proximo arranque
 schedule_kali_removal() {
   sudo tee /etc/systemd/system/remove-kali.service >/dev/null <<'EOF'
@@ -145,7 +161,7 @@ EOF
 }
 
 setup_identity() {
-  local groups script
+  local groups
   if (( DRY )); then
     echo "  [dry-run] hostname $NEW_HOST; crear usuario $NEW_USER; bloquear kali"
     return 0
@@ -179,16 +195,12 @@ setup_identity() {
 
   # El resto de la instalacion se hace como el usuario nuevo
   if [[ "$(id -un)" != "$NEW_USER" ]]; then
-    script="/home/$NEW_USER/kali-setup.sh"
-    sudo install -o "$NEW_USER" -g "$NEW_USER" -m 700 "$0" "$script" || exit 1
-    if [[ -f "$WALLPAPER" ]]; then
-      sudo install -o "$NEW_USER" -g "$NEW_USER" -m 644 "$WALLPAPER" "/home/$NEW_USER/wallpaper.${WALLPAPER##*.}" ||
-        fail "copiar wallpaper"
-    fi
+    copy_repo_to "/home/$NEW_USER/kali-setup"
     echo "Continuando como $NEW_USER: cuando sudo lo pida, escribe su clave."
     cd "/home/$NEW_USER" || exit 1
     exec sudo -u "$NEW_USER" -H NEW_USER="$NEW_USER" NEW_HOST="$NEW_HOST" \
-      bash "$script" "${ARGS[@]}"
+      TIMEZONE="$TIMEZONE" KEYMAP="$KEYMAP" WALLPAPER="$COPIED_WALLPAPER" \
+      bash "/home/$NEW_USER/kali-setup/kali-setup.sh" "${ARGS[@]}"
   fi
 
   # Ya validado que $NEW_USER tiene sudo: se cierra la cuenta por defecto
@@ -422,6 +434,10 @@ maldoc binwalk
 intel tor
 intel torbrowser-launcher
 EOF
+  if [[ -f "$SCRIPT_DIR/tor-rotate.py" ]]; then
+    mkdir -p "$TOOLS/intel"
+    cp "$SCRIPT_DIR/tor-rotate.py" "$TOOLS/intel/" && chmod +x "$TOOLS/intel/tor-rotate.py"
+  fi
   # Ejemplos originales de Impacket
   if [[ -d /usr/share/doc/python3-impacket/examples ]]; then
     mkdir -p "$TOOLS/ad/impacket-scripts"
