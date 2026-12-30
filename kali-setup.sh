@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kali-setup.sh - Prepara una VM Kali x86_64 (KDE Plasma) limpia para pentesting
-# Modulos: user, system, kde, base, web, ad, cloud, mobile, exploit, maldoc, intel, docker, apps, ai, tools, shell, wallpaper, workspace, versions
+# Modulos: user, system, kde, base, web, ad, cloud, mobile, exploit, maldoc, intel, docker, apps, ai, tools, shell, theme, wallpaper, workspace, versions
 #
 # Uso (como usuario normal con sudo, NO con "sudo ./kali-setup.sh"):
 #   ./kali-setup.sh                     # todo
@@ -12,7 +12,7 @@
 
 set -uo pipefail
 
-ALL_MODULES=(user system kde base web ad cloud mobile exploit maldoc intel docker apps ai tools shell wallpaper workspace versions)
+ALL_MODULES=(user system kde base web ad cloud mobile exploit maldoc intel docker apps ai tools shell theme wallpaper workspace versions)
 ONLY=""
 SKIP=""
 UPGRADE=1
@@ -532,11 +532,12 @@ source "$ZSH/oh-my-zsh.sh"
 EOF
   fi
 
-  if [[ ! -f "$HOME/.p10k.zsh" ]]; then
-    cp "$theme/config/p10k-rainbow.zsh" "$HOME/.p10k.zsh"
+  if ! grep -qs 'kali-setup:lean' "$HOME/.p10k.zsh"; then
+    [[ -f "$HOME/.p10k.zsh" ]] && cp "$HOME/.p10k.zsh" "$HOME/.p10k.zsh.bak"
+    cp "$theme/config/p10k-lean.zsh" "$HOME/.p10k.zsh"
     cat >> "$HOME/.p10k.zsh" <<'EOF'
 
-# kali-setup: IP de la VPN y fecha/hora en el prompt (util para evidencias)
+# kali-setup:lean - IP de la VPN y fecha/hora en el prompt (util para evidencias)
 typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(status command_execution_time background_jobs virtualenv context vpn_ip time)
 typeset -g POWERLEVEL9K_TIME_FORMAT='%D{%F %H:%M:%S}'
 typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
@@ -550,13 +551,73 @@ EOF
 setup_konsole() {
   local dir="$HOME/.local/share/konsole" rc="$HOME/.config/konsolerc" kw
   mkdir -p "$dir" "$HOME/.config"
-  # Esquema transparente, basado en el de Kali (o Breeze si no existe)
-  local schemes="${KONSOLE_SCHEMES:-/usr/share/konsole}" src
-  for src in "$schemes/Kali-Dark.colorscheme" "$schemes/Breeze.colorscheme"; do
-    [[ -f "$src" ]] || continue
-    sed -e '/^Opacity=/d' -e '/^\[General\]/a Opacity=0.9' "$src" > "$dir/Pentest.colorscheme"
-    break
-  done
+  # Esquema oscuro y translucido
+  cat > "$dir/Pentest.colorscheme" <<'EOF'
+[General]
+Description=Pentest
+Opacity=0.85
+Blur=true
+
+[Background]
+Color=11,14,20
+
+[BackgroundIntense]
+Color=11,14,20
+
+[Foreground]
+Color=214,220,230
+
+[ForegroundIntense]
+Color=255,255,255
+
+[Color0]
+Color=26,30,40
+
+[Color0Intense]
+Color=86,95,116
+
+[Color1]
+Color=240,98,108
+
+[Color1Intense]
+Color=255,128,136
+
+[Color2]
+Color=80,220,150
+
+[Color2Intense]
+Color=120,240,180
+
+[Color3]
+Color=240,190,90
+
+[Color3Intense]
+Color=255,210,120
+
+[Color4]
+Color=80,160,250
+
+[Color4Intense]
+Color=125,190,255
+
+[Color5]
+Color=190,130,240
+
+[Color5Intense]
+Color=210,165,255
+
+[Color6]
+Color=70,200,220
+
+[Color6Intense]
+Color=120,225,240
+
+[Color7]
+Color=200,208,220
+
+[Color7Intense]
+Color=245,247,250
+EOF
   cat > "$dir/Pentest.profile" <<'EOF'
 [General]
 Name=Pentest
@@ -579,6 +640,17 @@ EOF
   elif ! grep -q '^DefaultProfile=Pentest.profile' "$rc"; then
     fail "Konsole: selecciona el perfil Pentest a mano"
   fi
+
+  # Vista limpia (menu: Ctrl+Shift+M). Konsole debe cerrarse para releerlo
+  if [[ -n "$kw" ]]; then
+    "$kw" --file konsolerc --group SplitView --key SplitViewVisibility AlwaysHideSplitHeader || fail "cabeceras de Konsole"
+    local f bar
+    for f in konsolerc konsolestaterc; do
+      for bar in mainToolBar sessionToolbar; do
+        "$kw" --file "$f" --group MainWindow --group "Toolbar $bar" --key Hidden true || fail "barra $bar"
+      done
+    done
+  fi
 }
 
 mod_shell() {
@@ -590,6 +662,7 @@ mod_shell() {
 # Generado por kali-setup.sh (se sobrescribe; personaliza en ~/.zshrc)
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 export ENGAGEMENTS="$HOME/engagements"
+PROMPT_EOL_MARK=''
 
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=100000
@@ -641,6 +714,29 @@ set -g status-right '%F %H:%M %Z'
 bind P pipe-pane -o 'cat >> $HOME/tmux-#S-#I-#P.log' \; display 'log on/off'
 EOF
   fi
+}
+
+# Tema Breeze Dark, una sola vez: un cambio manual posterior se respeta
+mod_theme() {
+  if (( DRY )); then echo "  [dry-run] tema Breeze Dark"; return; fi
+  local helper="$HOME/.local/bin/apply-theme"
+  mkdir -p "$HOME/.local/bin" "$HOME/.config/autostart"
+  cat > "$helper" <<'EOF'
+#!/bin/sh
+mark="$HOME/.config/.kali-setup-theme"
+[ -f "$mark" ] || { plasma-apply-lookandfeel -a org.kde.breezedark.desktop && touch "$mark"; }
+EOF
+  chmod +x "$helper"
+  if [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]]; then
+    "$helper" || fail "tema Breeze Dark"
+  fi
+  cat > "$HOME/.config/autostart/apply-theme.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Aplicar Breeze Dark
+Exec=$helper
+OnlyShowIn=KDE;
+EOF
 }
 
 # Plasma aun no esta corriendo: se aplica en el primer inicio de sesion

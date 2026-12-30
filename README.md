@@ -17,7 +17,7 @@ Ejecutar como usuario normal con sudo (no con `sudo ./kali-setup.sh`):
 ```
 
 Modulos: user, system, kde, base, web, ad, cloud, mobile, exploit, maldoc, intel,
-docker, apps, ai, tools, shell, wallpaper, workspace, versions.
+docker, apps, ai, tools, shell, theme, wallpaper, workspace, versions.
 
 **Atencion:** el modulo `user` crea un usuario nuevo (pide la clave), cambia el
 hostname y programa la eliminacion del usuario `kali` y de `/home/kali` en el
