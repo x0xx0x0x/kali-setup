@@ -555,7 +555,7 @@ setup_konsole() {
   cat > "$dir/Pentest.colorscheme" <<'EOF'
 [General]
 Description=Pentest
-Opacity=0.93
+Opacity=0.96
 Blur=true
 
 [Background]
@@ -565,10 +565,10 @@ Color=11,14,20
 Color=11,14,20
 
 [Foreground]
-Color=125,215,255
+Color=0,230,255
 
 [ForegroundIntense]
-Color=185,240,255
+Color=120,250,255
 
 [Color0]
 Color=40,44,52
@@ -577,40 +577,40 @@ Color=40,44,52
 Color=110,118,135
 
 [Color1]
-Color=255,75,85
+Color=255,35,70
 
 [Color1Intense]
-Color=255,115,120
+Color=255,80,105
 
 [Color2]
-Color=40,230,90
+Color=0,255,80
 
 [Color2Intense]
-Color=90,255,130
+Color=70,255,120
 
 [Color3]
-Color=255,210,0
+Color=255,225,0
 
 [Color3Intense]
-Color=255,240,50
+Color=255,250,0
 
 [Color4]
-Color=45,140,255
+Color=0,140,255
 
 [Color4Intense]
-Color=90,175,255
+Color=55,175,255
 
 [Color5]
-Color=225,80,255
+Color=255,40,255
 
 [Color5Intense]
-Color=240,135,255
+Color=255,110,255
 
 [Color6]
-Color=0,225,255
+Color=0,240,255
 
 [Color6Intense]
-Color=60,255,255
+Color=90,255,255
 
 [Color7]
 Color=220,225,230
