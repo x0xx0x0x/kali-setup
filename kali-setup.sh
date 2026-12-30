@@ -555,7 +555,7 @@ setup_konsole() {
   cat > "$dir/Pentest.colorscheme" <<'EOF'
 [General]
 Description=Pentest
-Opacity=0.85
+Opacity=0.93
 Blur=true
 
 [Background]
@@ -571,65 +571,53 @@ Color=214,220,230
 Color=255,255,255
 
 [Color0]
-Color=26,30,40
+Color=40,44,52
 
 [Color0Intense]
-Color=86,95,116
+Color=110,118,135
 
 [Color1]
-Color=240,98,108
+Color=255,75,85
 
 [Color1Intense]
-Color=255,128,136
+Color=255,115,120
 
 [Color2]
-Color=80,220,150
+Color=40,230,90
 
 [Color2Intense]
-Color=120,240,180
+Color=90,255,130
 
 [Color3]
-Color=240,190,90
+Color=255,210,0
 
 [Color3Intense]
-Color=255,210,120
+Color=255,240,50
 
 [Color4]
-Color=90,200,255
+Color=45,140,255
 
 [Color4Intense]
-Color=125,220,255
+Color=90,175,255
 
 [Color5]
-Color=190,130,240
+Color=225,80,255
 
 [Color5Intense]
-Color=210,165,255
+Color=240,135,255
 
 [Color6]
-Color=70,200,220
+Color=0,225,255
 
 [Color6Intense]
-Color=120,225,240
+Color=60,255,255
 
 [Color7]
-Color=200,208,220
+Color=220,225,230
 
 [Color7Intense]
-Color=245,247,250
+Color=255,255,255
 EOF
-  # Colores de texto: los de Kali si estan instalados. Se mantienen fondo y transparencia
-  local kali
-  kali=$(find "${KONSOLE_SCHEMES:-/usr/share/konsole}" -maxdepth 1 -iname 'kali*dark*.colorscheme' 2>/dev/null | sort | head -n1)
-  if [[ -n "$kali" ]]; then
-    awk '/^\[/ { sec=$0 }
-      /^(Opacity|Blur)=/ { next }
-      sec ~ /^\[Background/ && /^Color=/ { print "Color=11,14,20"; next }
-      { print }
-      /^\[General\]/ { print "Opacity=0.85"; print "Blur=true" }' "$kali" > "$dir/Pentest.colorscheme"
-  else
-    warn "Esquema de Kali no encontrado; se usa el propio"
-  fi
   cat > "$dir/Pentest.profile" <<'EOF'
 [General]
 Name=Pentest
@@ -676,7 +664,7 @@ export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 export ENGAGEMENTS="$HOME/engagements"
 PROMPT_EOL_MARK=''
 
-# Ruta y hora con los colores del esquema de la terminal (los de Kali)
+# Ruta y hora con los colores del esquema de la terminal
 typeset -g POWERLEVEL9K_DIR_FOREGROUND=4
 typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND=4
 typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND=12
