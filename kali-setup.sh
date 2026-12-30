@@ -618,6 +618,18 @@ Color=200,208,220
 [Color7Intense]
 Color=245,247,250
 EOF
+  # Colores de texto: los de Kali si estan instalados. Se mantienen fondo y transparencia
+  local kali
+  kali=$(find "${KONSOLE_SCHEMES:-/usr/share/konsole}" -maxdepth 1 -iname 'kali*dark*.colorscheme' 2>/dev/null | sort | head -n1)
+  if [[ -n "$kali" ]]; then
+    awk '/^\[/ { sec=$0 }
+      /^(Opacity|Blur)=/ { next }
+      sec ~ /^\[Background/ && /^Color=/ { print "Color=11,14,20"; next }
+      { print }
+      /^\[General\]/ { print "Opacity=0.85"; print "Blur=true" }' "$kali" > "$dir/Pentest.colorscheme"
+  else
+    warn "Esquema de Kali no encontrado; se usa el propio"
+  fi
   cat > "$dir/Pentest.profile" <<'EOF'
 [General]
 Name=Pentest
@@ -664,11 +676,11 @@ export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 export ENGAGEMENTS="$HOME/engagements"
 PROMPT_EOL_MARK=''
 
-# Colores mas vivos para la ruta y la hora del prompt
-typeset -g POWERLEVEL9K_DIR_FOREGROUND=81
-typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND=117
-typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND=123
-typeset -g POWERLEVEL9K_TIME_FOREGROUND=110
+# Ruta y hora con los colores del esquema de la terminal (los de Kali)
+typeset -g POWERLEVEL9K_DIR_FOREGROUND=4
+typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND=4
+typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND=12
+typeset -g POWERLEVEL9K_TIME_FOREGROUND=8
 
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=100000
